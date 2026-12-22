@@ -161,29 +161,6 @@ def _looks_season(label):
         len(text) > 5 and text[:4].isdigit() and text[4] == " ")
 
 
-def footers_html(data):
-    """Champions and runners-up, one small table per calendar -- a new header
-    row whenever the seasons change (Concacaf's Gold Cups, World Cups and
-    Nations Leagues each run on their own)."""
-    lines = data.get("footers") or []
-    if not lines:
-        return ""
-    rows, last = [], None
-    for label, values, seasons in lines:
-        if seasons != last:
-            rows.append('<tr><th></th>%s</tr>' % "".join(
-                '<th class="%s">%s</th>' % ("" if i < 3 else "hide-sm",
-                                            esc(season_head(x)))
-                for i, x in enumerate(seasons)))
-            last = seasons
-        rows.append('<tr><td class="lbl">%s</td>%s</tr>' % (
-            esc(label), "".join('<td class="%s">%s</td>' % (
-                "" if i < 3 else "hide-sm", esc(cell(v, "")))
-                for i, v in enumerate(values))))
-    return ('<div class="card hist foot"><div class="who">Champions</div>'
-            '<table>%s</table></div>' % "".join(rows))
-
-
 def tab_html(tab_key, data, shade):
     if not data:
         return ""
@@ -191,5 +168,4 @@ def tab_html(tab_key, data, shade):
         return '<div class="note">%s</div>' % esc(data["error"])
     seasons = data.get("seasons") or []
     parts = [section_html(tab_key, s, seasons, shade) for s in data["sections"]]
-    parts.append(footers_html(data))
     return "".join(parts)

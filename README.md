@@ -73,8 +73,8 @@ non-conference record. Before a season starts every record is 0-0, so this is
 also the preseason order. `tiebreak` in `leagues.py`, `_college_key` in
 `build.py`. College hockey is untouched.
 
-There is no page footer -- removed at his request, 2026-09-21. (The History
-view's "Champions" card is a separate thing and is still there.)
+There is no page footer -- removed at his request, 2026-09-21. The History
+view's "Champions" card went the same way on 2026-12-22.
 
 Games behind always carries one decimal, so 7 and 2.5 line up as 7.0 and 2.5
 down the column. Points behind stays whole: hockey deals in whole points and
@@ -345,8 +345,8 @@ after the 404 -- which is exactly what it did until 2026-08-29.
 ## Deployment
 
 Live at <https://kyeill.github.io/standings/>, built by GitHub Actions at
-06:00 Eastern with catch-up slots at 07 and 08 because GitHub delays scheduled
-runs. The gate reads `output/history/_last_build.txt`; when a catch-up finds
+05:40 Eastern, when cron-job.org starts the workflow. GitHub's own slots at 06, 07
+and 08 stay as a backup, because GitHub delays scheduled runs by hours. The gate reads `output/history/_last_build.txt`; when a catch-up finds
 the day already built, the build job skips AND so does deploy -- the deploy job
 is gated on `needs.build.outputs.built`, without which it fails every morning
 on "No artifacts named github-pages".

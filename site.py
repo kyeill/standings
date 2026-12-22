@@ -216,15 +216,11 @@ section[data-mode="history"] .mode.history{display:block}
    they sit centred with a little air rather than right-aligned edge to edge,
    where two neighbours ran together as "B1GCGCHAMPS". */
 .hist th.s,.hist td.s{text-align:center;padding-left:2px;padding-right:2px}
-.foot th:first-child,.foot td:first-child{width:auto;text-align:left;
-        padding-left:4px}
-.foot th:nth-child(n+2),.foot td:nth-child(n+2){width:64px}
 @media (max-width:640px){
   .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:42px}
   .hist th.s,.hist td.s{width:52px}
   .hist td{font-size:12px}
   .hist td.s{font-size:11.5px}
-  .foot th:nth-child(n+2),.foot td:nth-child(n+2){width:56px}
 }
 @media (min-width:641px){
   .hist td{font-size:14px}

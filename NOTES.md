@@ -338,7 +338,7 @@ season and diffing; all now match it exactly.
 * **World Cup qualifying**: reaching the final Concacaf round (the Octagonal,
   or 2026's "third-round") is 0.5 -- the "wcq" word. The 2026 tournament's new
   ROUND OF 32 has no number in his scale; it is given 3, between the group (2)
-  and the round of 16 (5). His call to confirm.
+  and the round of 16 (5). He confirmed it on 2026-12-22.
 * **Names**: his sheet has its own spellings -- "Ciabo", "Hamilton" for Forge
   FC, "Antigua", "USC Upstate", "Texas Christian", "Oakland" for the
   Athletics. They are aliases in the fillers, not corrections. ESPN now
@@ -357,8 +357,9 @@ wins. It was a guess until the committee's ranking came out; ESPN's rankings
 payload now lists "Playoff Committee Rankings" with type `cfp`. Before the
 first ranking each November the table reads the AP poll, as intended.
 
-**Open: the Champions box** at the bottom of each History view. He was asked
-on 2026-09-21 and 2026-10-29 whether it should go, like the page footer did.
+**The Champions box is gone (his call, 2026-12-22).** It sat at the bottom of
+each History view. `rankings.py` still works out its rows (`footers`); nothing
+draws them.
 
 ## ESPN's BPI drops the projected seed out of season (2026-10-29)
 
