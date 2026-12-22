@@ -10,7 +10,7 @@ python site.py           build into output/site/  (in-season sports only)
 python site.py --all     same, but keep every sport, for testing
 python build.py          print what each tab resolved to, no HTML
 python logos.py --write  re-measure which crest variant reads (rarely)
-python selftest.py       check the back end (172 assertions)
+python selftest.py       check the back end (fewer checks out of baseball season)
 python rankings_proof.py prove the History rankings against the old sheet
 python import_sheet.py   ONE-TIME import from the rankings sheet (needs openpyxl)
 ```
