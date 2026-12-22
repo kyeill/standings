@@ -351,12 +351,14 @@ season and diffing; all now match it exactly.
   `rankings/seasons/` file first. A wrong name becomes a NEW ROW, and the
   next fill then matches the wrong row.
 
-**The CFP ranking's ESPN type code is a guess.** College football's poll is
-configured as `["cfp", "ap"]` -- the first that exists wins. On 2026-09-21
-ESPN listed only `ap`, `usa`, `fcs` and `afca`, so "cfp" is unconfirmed. When
-the committee's first ranking is out (early November), check the rankings
-payload's `type` values; if it is not "cfp", the table silently keeps
-reading the AP poll.
+**The CFP ranking's ESPN type code is "cfp" (confirmed 2026-12-22).** College
+football's poll is configured as `["cfp", "ap"]` -- the first that exists
+wins. It was a guess until the committee's ranking came out; ESPN's rankings
+payload now lists "Playoff Committee Rankings" with type `cfp`. Before the
+first ranking each November the table reads the AP poll, as intended.
+
+**Open: the Champions box** at the bottom of each History view. He was asked
+on 2026-09-21 and 2026-10-29 whether it should go, like the page footer did.
 
 ## ESPN's BPI drops the projected seed out of season (2026-10-29)
 
