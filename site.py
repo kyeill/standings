@@ -88,7 +88,7 @@ LOGO_OVERRIDES = _load_overrides()
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-        'family=Roboto:wght@400;600;700&family=Roboto+Slab:wght@700'
+        'family=Google+Sans:wght@400;600;700&family=Roboto+Slab:wght@700'
         '&display=swap">')
 
 CSS = """
@@ -101,7 +101,9 @@ CSS = """
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
-     font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;
+     font-family:"Google Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+     /* its default 1 is far narrower than its 0, so every figure is fixed-width */
+     font-variant-numeric:tabular-nums;
      font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px 70px}
 header{padding:18px 0 10px}
@@ -137,8 +139,8 @@ td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 td:last-child,th:last-child{padding-right:6px}
 th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;
    color:var(--muted);font-weight:600;text-align:right;padding:0 0 5px}
-td{padding:4px 0;border-top:1px solid var(--line);text-align:right;font-size:12.3px;line-height:19px}
-/* Roboto draws its digits larger than its letters look, so the names sit a
+td{padding:4px 0;border-top:1px solid var(--line);text-align:right;font-size:12px;line-height:19px}
+/* Google Sans draws its digits larger than its letters look, so the names sit a
    touch above the numbers to read as the same size. */
 td:nth-child(2){font-size:13px}
 
@@ -169,8 +171,8 @@ footer{margin-top:34px;color:var(--muted);font-size:11.3px;
   th:nth-child(n+3),td:nth-child(n+3){width:46px}
 }
 @media (max-width:420px){
-  td{font-size:11.4px;line-height:17px}
-  td:nth-child(2){font-size:11.9px;letter-spacing:-.01em}
+  td{font-size:11.1px;line-height:17px}
+  td:nth-child(2){font-size:11.8px;letter-spacing:-.025em}
   th:nth-child(n+3),td:nth-child(n+3){width:44px}
 }
 /* Desktop only. Everything above is the phone layout, which is already right,
@@ -190,7 +192,7 @@ footer{margin-top:34px;color:var(--muted);font-size:11.3px;
   .who img{width:25px;height:25px}
   table{margin-top:13px}
   th{font-size:10.8px}
-  td{font-size:13.7px;line-height:21.5px;padding:6px 0}
+  td{font-size:13.3px;line-height:21.5px;padding:6px 0}
   td:nth-child(2){font-size:14.3px}
   th:first-child,td:first-child{width:48px;padding:6px 5px 6px 8px}
   th:nth-child(2),td:nth-child(2){padding-left:13px}
@@ -215,7 +217,7 @@ section[data-mode="history"] .mode.history{display:block}
    seasons. Narrower number columns, and a phone keeps only the Value and the
    three latest seasons (the rest are hide-sm). */
 .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:52px}
-.hist td{font-size:12px}
+.hist td{font-size:11.7px}
 .hist td:nth-child(2){font-size:12.5px}
 .hist td.win{color:var(--accent);font-weight:600}
 /* Season words ("CHAMPS", "B1GCG", "1st Div") are wider than any number, so
@@ -225,13 +227,13 @@ section[data-mode="history"] .mode.history{display:block}
 @media (max-width:640px){
   .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:42px}
   .hist th.s,.hist td.s{width:52px}
-  .hist td{font-size:11px;line-height:17px}
-  .hist td:nth-child(2){font-size:11.6px;letter-spacing:-.01em}
+  .hist td{font-size:10.8px;line-height:17px}
+  .hist td:nth-child(2){font-size:11.5px;letter-spacing:-.025em}
   .hist td.s{font-size:10.5px}
   .hist td.s.win{font-size:9.8px}
 }
 @media (min-width:641px){
-  .hist td{font-size:12.8px;line-height:20.5px}
+  .hist td{font-size:12.4px;line-height:20.5px}
   .hist td:nth-child(2){font-size:13.4px}
   .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:60px}
   .hist th.s,.hist td.s{width:66px}

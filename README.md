@@ -96,8 +96,10 @@ His Deep Winter palette, the Charcoal theme, since 2026-12-29, the same as
 sports-daily: page `#121414`, card `#1c1f20`, light blue `#6ab4e3` for ranks and
 the cutoff line, and **yellow `#f8ee58`** (orange before) for the selected tab
 and CHAMPS. No pink; he turned it down. Roboto Slab for the page title and card
-headings, Roboto for the rest. Roboto's digits run larger than Source Sans 3's
-did, so the sizes in `site.CSS` are smaller than they look.
+headings, Google Sans for the rest (his call, after a few hours on Roboto).
+Google Sans's digits run larger than Source Sans 3's did, so the sizes in
+`site.CSS` are smaller than they look, and its default 1 is much narrower than
+its 0, so `body` sets `tabular-nums` to keep the columns straight.
 
 ## Row colours
 
