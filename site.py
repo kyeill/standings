@@ -12,10 +12,8 @@ import datetime
 import html
 import json
 import os
-import struct
 import sys
 import unicodedata
-import zlib
 
 import build
 import history_view
@@ -90,37 +88,39 @@ LOGO_OVERRIDES = _load_overrides()
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-        'family=Source+Sans+3:wght@400;600;700&display=swap">')
+        'family=Roboto:wght@400;600;700&family=Roboto+Slab:wght@700'
+        '&display=swap">')
 
 CSS = """
 :root{
-  --bg:#16161a; --card:#1e1e23; --ink:#ececea; --muted:#9a9a95;
-  --line:#2e2e35; --accent:#e0834f; --chip:#2a2a31;
-  --good:#6bbf7b; --bad:#d4676a;
-  /* sports-daily's --rank blue; the orange read as an alert it is not */
-  --cut:#8fb0d8;
+  --bg:#121414; --card:#1c1f20; --ink:#fffff7; --muted:#a3a9ab;
+  --line:#343839; --accent:#f8ee58; --chip:#282c2d;
+  /* sports-daily's --rank blue; the accent read as an alert it is not */
+  --cut:#6ab4e3;
+  --slab:"Roboto Slab",Rockwell,Georgia,serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
-     font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+     font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;
      font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px 70px}
 header{padding:18px 0 10px}
-h1{font-size:20px;margin:0}
-.updated{color:var(--muted);font-size:14px;margin-top:2px}
+h1{font-family:var(--slab);font-size:18.5px;margin:0}
+.updated{color:var(--muted);font-size:13px;margin-top:2px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);
     border-bottom:1px solid var(--line);margin:0 -14px;padding:0 8px;
     display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;background:none;border:0;color:var(--muted);
-    font:inherit;font-size:14px;padding:11px 12px;cursor:pointer;
+    font:inherit;font-size:13.2px;padding:11px 12px;cursor:pointer;
     border-bottom:2px solid transparent;white-space:nowrap}
 nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 section{display:none;padding-top:14px}
 section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
       padding:13px 14px;margin:11px 0}
-.who{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.who{display:flex;align-items:center;gap:9px;font-family:var(--slab);
+     font-weight:700;font-size:15.5px}
 .who img{width:22px;height:22px}
 /* Fixed layout so the numeric columns land in the SAME place on every tab.
    With auto layout the team column ranged from 436px to 545px and the numbers
@@ -135,9 +135,12 @@ th:nth-child(2),td:nth-child(2){text-align:left;padding-left:10px}
 th:nth-child(n+3),td:nth-child(n+3){width:58px}
 td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 td:last-child,th:last-child{padding-right:6px}
-th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;
+th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;
    color:var(--muted);font-weight:600;text-align:right;padding:0 0 5px}
-td{padding:4px 0;border-top:1px solid var(--line);text-align:right;font-size:13.5px}
+td{padding:4px 0;border-top:1px solid var(--line);text-align:right;font-size:12.3px;line-height:19px}
+/* Roboto draws its digits larger than its letters look, so the names sit a
+   touch above the numbers to read as the same size. */
+td:nth-child(2){font-size:13px}
 
 /* The row is shaded in a lightened version of the team's own colour. The
    old 3px inset bar sat on top of the crest, which is why it looked like it
@@ -150,9 +153,9 @@ tr.belowcut td{border-top:1px dashed var(--cut)}
 .oddsnote{color:var(--muted);font-weight:400}
 .nick{}
 .muted{color:var(--muted)}
-.note{color:var(--muted);font-size:13px;margin:9px 0;padding:9px 11px;
+.note{color:var(--muted);font-size:12.2px;margin:9px 0;padding:9px 11px;
       border:1px dashed var(--line);border-radius:9px}
-footer{margin-top:34px;color:var(--muted);font-size:12px;
+footer{margin-top:34px;color:var(--muted);font-size:11.3px;
        border-top:1px solid var(--line);padding-top:11px}
 /* Under 640px the six-column tables left the team name just 47px. The least
    useful column steps aside -- the overall record on college, W-D-L on soccer
@@ -166,7 +169,8 @@ footer{margin-top:34px;color:var(--muted);font-size:12px;
   th:nth-child(n+3),td:nth-child(n+3){width:46px}
 }
 @media (max-width:420px){
-  td,th{font-size:12.5px}
+  td{font-size:11.4px;line-height:17px}
+  td:nth-child(2){font-size:11.9px;letter-spacing:-.01em}
   th:nth-child(n+3),td:nth-child(n+3){width:44px}
 }
 /* Desktop only. Everything above is the phone layout, which is already right,
@@ -176,32 +180,33 @@ footer{margin-top:34px;color:var(--muted);font-size:12px;
   body{font-size:16px;line-height:1.5}
   .wrap{max-width:860px;padding:0 16px 80px}
   header{padding:24px 0 12px}
-  h1{font-size:26px;letter-spacing:-0.01em}
-  .updated{font-size:15px;margin-top:3px}
+  h1{font-size:23.5px;letter-spacing:-0.01em}
+  .updated{font-size:14px;margin-top:3px}
   nav{margin:0 -16px;padding:0 10px}
-  nav button{font-size:15px;padding:12px 15px}
+  nav button{font-size:14px;padding:12px 15px}
   section{padding-top:18px}
   .card{padding:15px 17px;margin:13px 0;border-radius:11px}
-  .who{font-size:19px;gap:10px}
+  .who{font-size:17.5px;gap:10px}
   .who img{width:25px;height:25px}
   table{margin-top:13px}
-  th{font-size:11.5px}
-  td{font-size:15px;padding:6px 0}
+  th{font-size:10.8px}
+  td{font-size:13.7px;line-height:21.5px;padding:6px 0}
+  td:nth-child(2){font-size:14.3px}
   th:first-child,td:first-child{width:48px;padding:6px 5px 6px 8px}
   th:nth-child(2),td:nth-child(2){padding-left:13px}
   th:nth-child(n+3),td:nth-child(n+3){width:82px}
   td:last-child,th:last-child{padding-right:8px}
   .logo{width:19px;height:19px;margin-right:8px}
-  .rk{font-size:12.5px}
-  .note{font-size:14px;padding:11px 13px}
-  footer{font-size:13px}
+  .rk{font-size:11.5px}
+  .note{font-size:13px;padding:11px 13px}
+  footer{font-size:12px}
 }
 /* Standings / History. A tab with both shows a switch; a sport out of season
    shows History alone, so every tab is on all year. */
 .switch{display:inline-flex;background:var(--chip);border-radius:8px;padding:2px;
         margin:2px 0 4px}
 .switch button{background:none;border:0;color:var(--muted);font:inherit;
-        font-size:13px;padding:5px 13px;border-radius:6px;cursor:pointer}
+        font-size:12.2px;padding:5px 13px;border-radius:6px;cursor:pointer}
 .switch button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
 section .mode{display:none}
 section[data-mode="standings"] .mode.standings,
@@ -210,7 +215,8 @@ section[data-mode="history"] .mode.history{display:block}
    seasons. Narrower number columns, and a phone keeps only the Value and the
    three latest seasons (the rest are hide-sm). */
 .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:52px}
-.hist td{font-size:13px}
+.hist td{font-size:12px}
+.hist td:nth-child(2){font-size:12.5px}
 .hist td.win{color:var(--accent);font-weight:600}
 /* Season words ("CHAMPS", "B1GCG", "1st Div") are wider than any number, so
    they sit centred with a little air rather than right-aligned edge to edge,
@@ -219,11 +225,14 @@ section[data-mode="history"] .mode.history{display:block}
 @media (max-width:640px){
   .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:42px}
   .hist th.s,.hist td.s{width:52px}
-  .hist td{font-size:12px}
-  .hist td.s{font-size:11.5px}
+  .hist td{font-size:11px;line-height:17px}
+  .hist td:nth-child(2){font-size:11.6px;letter-spacing:-.01em}
+  .hist td.s{font-size:10.5px}
+  .hist td.s.win{font-size:9.8px}
 }
 @media (min-width:641px){
-  .hist td{font-size:14px}
+  .hist td{font-size:12.8px;line-height:20.5px}
+  .hist td:nth-child(2){font-size:13.4px}
   .hist th:nth-child(n+3),.hist td:nth-child(n+3){width:60px}
   .hist th.s,.hist td.s{width:66px}
 }
@@ -355,11 +364,13 @@ def crest(row, cls="logo"):
             ' alt="" loading="lazy">' % (cls, esc(src), esc(logo)))
 
 
-CARD_BG = (0x1e, 0x1e, 0x23)
+CARD_BG = (0x1c, 0x1f, 0x20)
 
 
 def tint(team):
-    return COLORS.get(team, "e0834f")
+    # A team with no colour of its own (the United States, on History) takes
+    # the light blue. Not the yellow accent: that wash reads as Michigan.
+    return COLORS.get(team, "6ab4e3")
 
 
 def row_shade(team, lighten=0.42, strength=0.34):
@@ -368,7 +379,7 @@ def row_shade(team, lighten=0.42, strength=0.34):
     Done here rather than with CSS color-mix so the result is a plain hex that
     renders the same everywhere. The colour is first lightened towards white --
     Tottenham navy and Cornell red are otherwise too dark to register against
-    a #1e1e23 card -- then laid over the card at partial strength so the text
+    the dark card -- then laid over the card at partial strength so the text
     on top stays readable.
     """
     raw = tint(team)
@@ -677,12 +688,14 @@ def render(data, include_all=False):
             '<meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,'
             'viewport-fit=cover">'
-            '<meta name="theme-color" content="#16161a">'
+            '<meta name="theme-color" content="#121414">'
             '<link rel="manifest" href="./manifest.webmanifest">'
             # Without an explicit icon a desktop browser asks for /favicon.ico,
             # which this site does not ship, and shows a blank tab after the
             # 404 -- which is exactly what it was doing.
-            '<link rel="icon" href="./icon-192.png">'
+            # Its own file, never one the manifest names: sharing one is what
+            # stopped Android applying the adaptive icon on sports-daily.
+            '<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">'
             '<link rel="apple-touch-icon" href="./icon-180.png">'
             '<title>Standings</title>' + FONT +
             '<style>%s</style>'
@@ -702,65 +715,37 @@ def pretty(iso):
     return "%s %d" % (day.strftime("%B"), day.day)
 
 
-PNG_SIGNATURE = bytes([137, 80, 78, 71, 13, 10, 26, 10])
 
-ICON_BG = (0x16, 0x16, 0x1a)
-# Three standings rows, the top one in the accent colour. Every bar corner sits
-# inside the maskable safe zone -- a circle of radius 0.4 about the centre --
-# so nothing is clipped when a launcher masks the icon to a circle.
-ICON_BARS = [
-    (0.203, 0.250, 0.594, 0.086, (0xe0, 0x83, 0x4f)),
-    (0.203, 0.453, 0.406, 0.086, (0x9a, 0x9a, 0x95)),
-    (0.203, 0.656, 0.500, 0.086, (0x9a, 0x9a, 0x95)),
-]
+def _icon(name):
+    """One of the finished icon files in `art/`.
 
-
-def _png(size):
-    """The icon, drawn by pixel maths -- there is no image library here.
-
-    Full bleed on purpose: the manifest marks it `maskable`, so the platform
-    crops it to its own shape (a circle on most Android launchers) rather than
-    padding a square into a container.
+    Drawn once and committed, because neither the build nor this machine has an
+    image library. `art/icon.svg` is the drawing the PNGs were made from.
     """
-    bars = [(int(x * size), int(y * size), int(w * size), max(2, int(h * size)), c)
-            for x, y, w, h, c in ICON_BARS]
-    rows = []
-    for y in range(size):
-        row = bytearray([0])                    # filter byte: none
-        for x in range(size):
-            colour = ICON_BG
-            for bx, by, bw, bh, c in bars:
-                if bx <= x < bx + bw and by <= y < by + bh:
-                    colour = c
-                    break
-            row += bytes(colour)
-        rows.append(bytes(row))
-
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data
-                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-
-    return (PNG_SIGNATURE
-            + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
-            + chunk(b"IEND", b""))
+    with open(os.path.join(HERE, "art", name), "rb") as fh:
+        return fh.read()
 
 
-ICON_SIZES = (180, 192, 512)
+# 180 is only for apple-touch-icon; iOS ignores the manifest and applies its
+# own rounded-square mask.
+ICON_FILES = ("favicon-32.png", "icon-180.png", "icon-192.png", "icon-512.png",
+              "maskable-192.png", "maskable-512.png")
 
 MANIFEST = {
     "name": "Standings", "short_name": "Standings", "start_url": "./",
-    "display": "standalone", "background_color": "#16161a",
-    "theme_color": "#16161a",
+    "display": "standalone", "background_color": "#121414",
+    "theme_color": "#121414",
     "scope": "./",
     # "maskable" is what makes a launcher crop the icon to its own shape --
     # a circle on Android. Without it the square is padded into a container,
-    # which is why this looked unlike Games on the home screen.
-    "icons": [{"src": "icon-%d.png" % n, "sizes": "%dx%d" % (n, n),
-               "type": "image/png", "purpose": "any maskable"}
-              # 180 is only for apple-touch-icon; iOS ignores the
-              # manifest and applies its own rounded-square mask.
-              for n in (192, 512)],
+    # which is why this looked unlike Games on the home screen. One entry per
+    # purpose: "any maskable" together leaves the browser to choose. "any" is
+    # shown as it is, so that file has rounded corners (his call: no pointy
+    # squares); "maskable" fills the square for the launcher to crop.
+    "icons": [{"src": "%s-%d.png" % (stem, n), "sizes": "%dx%d" % (n, n),
+               "type": "image/png", "purpose": purpose}
+              for n in (192, 512)
+              for stem, purpose in (("icon", "any"), ("maskable", "maskable"))],
 }
 
 
@@ -774,9 +759,9 @@ def main():
         fh.write(page)
     with open(os.path.join(SITE, "manifest.webmanifest"), "w", encoding="utf-8") as fh:
         json.dump(MANIFEST, fh, indent=1)
-    for n in ICON_SIZES:
-        with open(os.path.join(SITE, "icon-%d.png" % n), "wb") as fh:
-            fh.write(_png(n))
+    for name in ICON_FILES:
+        with open(os.path.join(SITE, name), "wb") as fh:
+            fh.write(_icon(name))
     # Include the build time, not just the date: two builds on one day would
     # otherwise share a cache name and the old entries would survive.
     stamp = data["built"].replace("-", "") + datetime.datetime.now().strftime("%H%M%S")

@@ -90,12 +90,22 @@ the team is nationally.
 
 As a rule of thumb a phone fits about four columns besides the team name.
 
+## The look
+
+His Deep Winter palette, the Charcoal theme, since 2026-12-29, the same as
+sports-daily: page `#121414`, card `#1c1f20`, light blue `#6ab4e3` for ranks and
+the cutoff line, and **yellow `#f8ee58`** (orange before) for the selected tab
+and CHAMPS. No pink; he turned it down. Roboto Slab for the page title and card
+headings, Roboto for the rest. Roboto's digits run larger than Source Sans 3's
+did, so the sizes in `site.CSS` are smaller than they look.
+
 ## Row colours
 
 Each tracked team shades its own row: its colour lightened towards white, then
 laid over the card at partial strength so the text on top stays readable. The
 lightening matters -- Tottenham navy and Cornell red are otherwise too dark to
-register against a #1e1e23 card.
+register against the dark card. The United States, which has no colour here,
+takes the light blue: a wash of the yellow accent would read as Michigan.
 
 Several colours are deliberately NOT what ESPN returns. It gives the Tigers
 navy, Michigan blue, the Cavaliers a muted antique gold rather than their real
@@ -327,20 +337,26 @@ The recording continues so the option stays open.
 
 ## The app icon
 
-`site.py` draws the icon by pixel maths -- three standings rows, the top one in
-the accent colour -- and writes it at 180, 192 and 512px. There is no image
-library on this machine, and the same trick is what sports-daily does.
+A standings list with a dashed cutoff line, on cobalt blue (his pick of two,
+2026-12-29). It lives in `art/`: `icon.svg` is the drawing, and the PNGs beside
+it are what the build copies out. Changing the drawing means exporting all six
+PNGs again, because neither the build nor this machine has an image library.
 
-The manifest marks the icon **`purpose: "any maskable"`**, which is what makes
-a launcher crop it to its own shape -- a circle on Android -- instead of
-padding the square into a container. Every bar corner sits within the maskable
-safe zone (a circle of radius 0.4 about the centre; the furthest is 0.388), so
-nothing is clipped. 180px is written for `apple-touch-icon` only: iOS ignores
-the manifest and applies its own rounded-square mask.
+Three things keep it adaptive on Android, and he wants every app to have them:
 
-The page carries an explicit `<link rel="icon">`. Without it a desktop browser
-asks for `/favicon.ico`, which this site does not ship, and shows a blank tab
-after the 404 -- which is exactly what it did until 2026-08-29.
+* The `maskable-*` art fills the square and every mark stays inside the safe circle (radius
+  0.4 about the centre; the furthest is 0.349), so a launcher can crop it.
+* The manifest lists `any` and `maskable` as **separate entries**. Together on
+  one entry they leave the browser to choose.
+* The browser tab's `<link rel="icon">` points at **its own file**,
+  `favicon-32.png`. Sharing a file with the manifest made Android stop shaping
+  the sports-daily icon in September 2026.
+
+Where the icon is shown uncropped (`favicon-32`, `icon-192/512`) it has rounded
+corners: he wants circles or rounded corners, never pointy squares.
+
+180px is written for `apple-touch-icon` only: iOS ignores the manifest and
+applies its own rounded-square mask.
 
 ## Deployment
 
